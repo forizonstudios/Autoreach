@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Play, Plus, Search, Upload, X } from 'lucide-react';
+import { MessageSquare, Play, Plus, Search, Upload, X } from 'lucide-react';
 import { Contact, ContactChannel } from '../types';
 
 interface ListsViewProps {
@@ -8,6 +8,7 @@ interface ListsViewProps {
   dailyLimit: number;
   onAddContacts: (newContacts: Contact[]) => void;
   onRunOutreach: () => void;
+  onMessageContact: (contactId: string) => void;
 }
 
 const SAMPLE_CSV_LEADS: Array<Omit<Contact, 'id' | 'status' | 'lastActivity'>> = [
@@ -49,12 +50,12 @@ export function ListsView({
   dailyLimit,
   onAddContacts,
   onRunOutreach,
+  onMessageContact,
 }: ListsViewProps) {
   const [query, setQuery] = useState('');
   const [isDragging, setIsDragging] = useState(false);
   const [importNotice, setImportNotice] = useState<string | null>(null);
 
-  // Add Contact modal state (native <dialog> per Modern Web Guidance)
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -66,7 +67,6 @@ export function ListsView({
   const [email, setEmail] = useState('');
   const [channel, setChannel] = useState<ContactChannel>('both');
 
-  // Fallback light-dismiss for browsers without dialog closedby support
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
@@ -209,7 +209,7 @@ export function ListsView({
         <div>
           <h1 className="ws-page-h1">Lists &amp; Contacts</h1>
           <p className="ws-page-sub">
-            Upload your CSV lead lists and let AutoReach dispatch daily SMS and email sequences.
+            Drop a CSV lead list and dispatch personalized daily SMS &amp; email sequences.
           </p>
         </div>
 
@@ -234,7 +234,7 @@ export function ListsView({
         </div>
       </header>
 
-      {/* Metrics */}
+      {/* Glass Stat Bento */}
       <div className="ws-stats-row">
         <div className="ws-stat-box">
           <div className="ws-stat-label">Total Contacts</div>
@@ -247,13 +247,15 @@ export function ListsView({
         <div className="ws-stat-box">
           <div className="ws-stat-label">Sent Today</div>
           <div className="ws-stat-val">
-            {sentToday.toLocaleString()} <span style={{ fontSize: 13, color: '#8a8a86' }}>/ {dailyLimit.toLocaleString()}</span>
+            {sentToday.toLocaleString()}
+            <span className="ws-stat-sub"> / {dailyLimit.toLocaleString()}</span>
           </div>
         </div>
         <div className="ws-stat-box">
           <div className="ws-stat-label">Replies / Booked</div>
           <div className="ws-stat-val">
-            {repliedCount} <span style={{ fontSize: 13, color: '#15803d' }}>({bookedCount} booked)</span>
+            {repliedCount}
+            <span className="ws-stat-sub is-live"> ({bookedCount} booked)</span>
           </div>
         </div>
       </div>
@@ -273,25 +275,15 @@ export function ListsView({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 10,
-              background: '#ffffff',
-              border: '1px solid #e6e6e2',
-              display: 'grid',
-              placeItems: 'center',
-            }}
-          >
+          <div className="ws-dropzone-icon" aria-hidden="true">
             <Upload size={18} />
           </div>
           <div>
             <div style={{ fontWeight: 500, fontSize: 14.5 }}>
               Drop a CSV lead list here to queue daily SMS &amp; email outreach
             </div>
-            <div style={{ fontSize: 12.5, color: '#6b6b68', marginTop: 2 }}>
-              Columns detected automatically: firstName, lastName, company, phone, email, role
+            <div className="ws-card-sub" style={{ marginTop: 2 }}>
+              Auto-maps firstName, lastName, company, phone, email, role
             </div>
           </div>
         </div>
@@ -321,35 +313,22 @@ export function ListsView({
       </div>
 
       {importNotice && (
-        <div
-          role="status"
-          style={{
-            padding: '10px 14px',
-            borderRadius: 10,
-            background: '#f2f2ef',
-            border: '1px solid #e6e6e2',
-            fontSize: 13,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
-        >
+        <div role="status" className="ws-notice">
           <span>{importNotice}</span>
           <button
             type="button"
             onClick={() => setImportNotice(null)}
             aria-label="Dismiss notice"
-            style={{ border: 'none', background: 'transparent', padding: 2 }}
+            className="ws-icon-close"
           >
             <X size={14} />
           </button>
         </div>
       )}
 
-      {/* Search Bar */}
       <div style={{ maxWidth: 360 }}>
         <label className="ws-search">
-          <Search size={14} color="#8a8a86" aria-hidden="true" />
+          <Search size={14} className="ws-icon-muted" aria-hidden="true" />
           <input
             type="search"
             placeholder="Filter contacts by name, company, phone..."
@@ -360,7 +339,7 @@ export function ListsView({
         </label>
       </div>
 
-      {/* Responsive Accessible Data Table (Modern Web Guidance) */}
+      {/* Responsive Accessible Frosted-Glass Table */}
       <div
         tabIndex={0}
         role="region"
@@ -377,23 +356,29 @@ export function ListsView({
               <th>Email</th>
               <th>Channel</th>
               <th>Status</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody>
             {filtered.map((contact) => (
               <tr key={contact.id}>
                 <th>
-                  <div>
-                    {contact.firstName} {contact.lastName}
-                  </div>
-                  <div style={{ fontSize: 12, color: '#8a8a86', fontWeight: 400 }}>
-                    {contact.role}
+                  <div className="ws-table-person">
+                    <span className="ws-avatar ws-avatar-sm" aria-hidden="true">
+                      {(contact.firstName[0] ?? '') + (contact.lastName[0] ?? '')}
+                    </span>
+                    <div>
+                      <div>
+                        {contact.firstName} {contact.lastName}
+                      </div>
+                      <div className="ws-table-role">{contact.role}</div>
+                    </div>
                   </div>
                 </th>
                 <td>{contact.company}</td>
-                <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12.5 }}>{contact.phone}</td>
+                <td className="ws-mono-cell">{contact.phone}</td>
                 <td>{contact.email}</td>
-                <td style={{ textTransform: 'uppercase', fontSize: 11.5, fontFamily: 'var(--font-mono)' }}>
+                <td className="ws-mono-cell" style={{ textTransform: 'uppercase' }}>
                   {contact.channel === 'both' ? 'SMS + Email' : contact.channel}
                 </td>
                 <td>
@@ -409,13 +394,23 @@ export function ListsView({
                     {contact.status}
                   </span>
                 </td>
+                <td>
+                  <button
+                    type="button"
+                    className="ws-row-action"
+                    onClick={() => onMessageContact(contact.id)}
+                  >
+                    <MessageSquare size={12} />
+                    SMS
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
 
-      {/* Native <dialog> Modal for Adding a Contact */}
+      {/* Native <dialog> Modal */}
       <dialog
         ref={dialogRef}
         className="ws-dialog"
@@ -527,11 +522,7 @@ export function ListsView({
             </div>
 
             <div className="ws-dialog-actions">
-              <button
-                type="button"
-                className="ws-btn"
-                onClick={() => dialogRef.current?.close()}
-              >
+              <button type="button" className="ws-btn" onClick={() => dialogRef.current?.close()}>
                 Cancel
               </button>
               <button type="submit" className="ws-btn ws-btn-primary">

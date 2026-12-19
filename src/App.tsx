@@ -1,5 +1,14 @@
 import { useState } from 'react';
-import { AppView, Contact, EmailMessage, OutreachTemplates, SmsThread, WorkspaceTab } from './types';
+import {
+  AppView,
+  Contact,
+  EmailMessage,
+  GlassMode,
+  OutreachTemplates,
+  SmsThread,
+  WallpaperId,
+  WorkspaceTab,
+} from './types';
 import {
   INITIAL_CONTACTS,
   INITIAL_EMAILS,
@@ -17,6 +26,8 @@ function formatNow(): string {
 export function App() {
   const [view, setView] = useState<AppView>('landing');
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('sms');
+  const [wallpaper, setWallpaper] = useState<WallpaperId>('dusk');
+  const [glassMode, setGlassMode] = useState<GlassMode>('smoked');
 
   const [contacts, setContacts] = useState<Contact[]>(INITIAL_CONTACTS);
   const [smsThreads, setSmsThreads] = useState<SmsThread[]>(INITIAL_SMS_THREADS);
@@ -45,6 +56,48 @@ export function App() {
 
   const handleUpdateTemplates = (patch: Partial<OutreachTemplates>) => {
     setTemplates((prev) => ({ ...prev, ...patch }));
+  };
+
+  const handleMessageContact = (contactId: string) => {
+    const existing = smsThreads.find((t) => t.contactId === contactId);
+    if (existing) {
+      handleSelectSms(existing.id);
+      setActiveTab('sms');
+      return;
+    }
+    const contact = contacts.find((c) => c.id === contactId);
+    if (!contact) return;
+
+    const newThread: SmsThread = {
+      id: `thread-${contact.id}`,
+      contactId: contact.id,
+      name: `${contact.firstName} ${contact.lastName}`.trim(),
+      subtitle: `${contact.role} · ${contact.company}`,
+      phone: contact.phone,
+      unread: 0,
+      aiAutoReply: true,
+      lastTimestamp: 'New',
+      messages: [],
+    };
+    setSmsThreads((prev) => {
+      const [aiThread, ...rest] = prev;
+      return [aiThread, newThread, ...rest];
+    });
+    setSelectedSmsId(newThread.id);
+    setActiveTab('sms');
+  };
+
+  const handleJumpToEmail = (companyOrEmail: string) => {
+    const match = emails.find(
+      (e) =>
+        e.company.toLowerCase() === companyOrEmail.toLowerCase() ||
+        e.fromEmail.toLowerCase() === companyOrEmail.toLowerCase() ||
+        e.toEmail.toLowerCase() === companyOrEmail.toLowerCase()
+    );
+    if (match) {
+      handleSelectEmail(match.id);
+    }
+    setActiveTab('email');
   };
 
   const handleRunOutreach = () => {
@@ -117,7 +170,9 @@ export function App() {
     if (newSmsThreads.length > 0) {
       setSmsThreads((prev) => {
         const [aiThread, ...rest] = prev;
-        return [aiThread, ...newSmsThreads, ...rest];
+        const existingIds = new Set(rest.map((r) => r.id));
+        const dedupedNew = newSmsThreads.filter((n) => !existingIds.has(n.id));
+        return [aiThread, ...dedupedNew, ...rest];
       });
     }
 
@@ -231,7 +286,13 @@ export function App() {
   };
 
   if (view === 'landing') {
-    return <LandingPage onEnterWorkspace={handleEnterWorkspace} />;
+    return (
+      <LandingPage
+        templates={templates}
+        onUpdateTemplates={handleUpdateTemplates}
+        onEnterWorkspace={handleEnterWorkspace}
+      />
+    );
   }
 
   return (
@@ -239,6 +300,10 @@ export function App() {
       activeTab={activeTab}
       onChangeTab={setActiveTab}
       onBackToLanding={() => setView('landing')}
+      wallpaper={wallpaper}
+      onChangeWallpaper={setWallpaper}
+      glassMode={glassMode}
+      onToggleGlassMode={() => setGlassMode((m) => (m === 'smoked' ? 'frosted' : 'smoked'))}
       contacts={contacts}
       smsThreads={smsThreads}
       selectedSmsId={selectedSmsId}
@@ -253,6 +318,8 @@ export function App() {
       onUpdateTemplates={handleUpdateTemplates}
       onAddContacts={handleAddContacts}
       onRunOutreach={handleRunOutreach}
+      onMessageContact={handleMessageContact}
+      onJumpToEmail={handleJumpToEmail}
       sentToday={sentToday}
     />
   );

@@ -10,6 +10,11 @@ interface EmailViewProps {
   onOpenTemplates: () => void;
 }
 
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  return ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')).toUpperCase() || 'AR';
+}
+
 export function EmailView({
   emails,
   selectedEmailId,
@@ -49,14 +54,19 @@ export function EmailView({
         <div className="ws-pane-header">
           <div className="ws-pane-title-row">
             <h1 className="ws-pane-title">Email</h1>
-            <button type="button" className="ws-btn" onClick={onOpenTemplates} style={{ padding: '5px 10px', fontSize: 12 }}>
+            <button
+              type="button"
+              className="ws-btn"
+              onClick={onOpenTemplates}
+              style={{ padding: '5px 10px', fontSize: 12 }}
+            >
               <SlidersHorizontal size={13} />
               Template
             </button>
           </div>
 
           <label className="ws-search">
-            <Search size={14} color="#8a8a86" aria-hidden="true" />
+            <Search size={14} className="ws-icon-muted" aria-hidden="true" />
             <input
               type="search"
               placeholder="Search subject, sender, company..."
@@ -92,6 +102,7 @@ export function EmailView({
           {filtered.map((email) => {
             const isSelected = email.id === selectedEmail?.id;
             const counterparty = email.folder === 'replies' ? email.fromName : `To: ${email.toName}`;
+            const avatarLabel = email.folder === 'replies' ? email.fromName : email.toName;
             return (
               <button
                 key={email.id}
@@ -99,17 +110,20 @@ export function EmailView({
                 className={`ws-thread-item ${isSelected ? 'is-selected' : ''}`}
                 onClick={() => onSelectEmail(email.id)}
               >
-                <div className="ws-thread-top">
-                  <span className="ws-thread-name">{counterparty}</span>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                    <span className="ws-time">{email.timestamp}</span>
-                    {email.unread && <span className="ws-unread-dot" aria-label="Unread" />}
-                  </div>
+                <div className="ws-avatar" aria-hidden="true">
+                  {getInitials(avatarLabel)}
                 </div>
-                <span style={{ fontSize: 13, fontWeight: 500, color: '#111111' }}>
-                  {email.subject}
-                </span>
-                <span className="ws-thread-preview">{email.preview}</span>
+                <div className="ws-thread-content">
+                  <div className="ws-thread-top">
+                    <span className="ws-thread-name">{counterparty}</span>
+                    <div className="ws-thread-right">
+                      <span className="ws-time">{email.timestamp}</span>
+                      {email.unread && <span className="ws-unread-dot" aria-label="Unread" />}
+                    </div>
+                  </div>
+                  <span className="ws-email-list-subj">{email.subject}</span>
+                  <span className="ws-thread-preview">{email.preview}</span>
+                </div>
               </button>
             );
           })}
@@ -121,13 +135,19 @@ export function EmailView({
         {selectedEmail ? (
           <>
             <header className="ws-detail-header">
-              <div>
-                <h2 className="ws-detail-title">{selectedEmail.company}</h2>
-                <p className="ws-detail-sub">
-                  {selectedEmail.fromEmail} → {selectedEmail.toEmail}
-                </p>
+              <div className="ws-detail-identity">
+                <div className="ws-avatar ws-avatar-md" aria-hidden="true">
+                  {getInitials(selectedEmail.folder === 'replies' ? selectedEmail.fromName : selectedEmail.toName)}
+                </div>
+                <div>
+                  <h2 className="ws-detail-title">{selectedEmail.company}</h2>
+                  <p className="ws-detail-sub">
+                    {selectedEmail.fromEmail} → {selectedEmail.toEmail}
+                  </p>
+                </div>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+
+              <div>
                 {selectedEmail.folder === 'scheduled' ? (
                   <span className="ws-badge">
                     <Clock size={12} />
@@ -157,7 +177,7 @@ export function EmailView({
               </article>
 
               {selectedEmail.threadReplies?.map((reply) => (
-                <article key={reply.id} className="ws-email-card" style={{ background: '#fafaf9' }}>
+                <article key={reply.id} className="ws-email-card is-reply">
                   <div className="ws-email-card-head">
                     <strong>{reply.name}</strong>
                     <span className="ws-time">{reply.timestamp}</span>
@@ -178,17 +198,17 @@ export function EmailView({
                 />
                 <button
                   type="submit"
-                  className="ws-btn ws-btn-primary"
+                  className="ws-send-btn"
                   disabled={!replyText.trim()}
+                  aria-label="Send email reply"
                 >
                   <Send size={14} />
-                  Reply
                 </button>
               </div>
             </form>
           </>
         ) : (
-          <div style={{ padding: 32, color: '#8a8a86' }}>No emails match this filter.</div>
+          <div className="ws-empty">No emails match this filter.</div>
         )}
       </section>
     </div>

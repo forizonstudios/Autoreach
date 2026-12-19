@@ -1,5 +1,7 @@
 export type AppView = 'landing' | 'workspace';
 export type WorkspaceTab = 'sms' | 'email' | 'lists' | 'templates';
+export type WallpaperId = 'dusk' | 'architecture' | 'studio';
+export type GlassMode = 'smoked' | 'frosted';
 
 export type ContactStatus = 'queued' | 'contacted' | 'replied' | 'booked';
 export type ContactChannel = 'sms' | 'email' | 'both';

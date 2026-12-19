@@ -25,7 +25,7 @@ export function TemplatesView({
         <div>
           <h1 className="ws-page-h1">Sending Templates &amp; Daily Pacing</h1>
           <p className="ws-page-sub">
-            Edit directly here or text AutoReach AI in SMS — changes stay synced in real time.
+            Edit directly here or text AutoReach AI in SMS — every change stays synced live.
           </p>
         </div>
         <button type="button" className="ws-btn" onClick={onOpenAiSms}>
@@ -35,15 +35,16 @@ export function TemplatesView({
       </header>
 
       <div className="ws-templates-grid">
-        {/* SMS Template Card */}
         <section className="ws-card" aria-label="SMS sending template">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h2 style={{ fontSize: 16, fontWeight: 600, margin: 0 }}>SMS Outreach Template</h2>
+            <h2 className="ws-card-title">SMS Outreach Template</h2>
             <span className="ws-time">{templates.smsTemplate.length} chars</span>
           </div>
 
           <div className="ws-field">
-            <label htmlFor="sms-tpl-input">Message copy (supports {'{{firstName}}'}, {'{{company}}'})</label>
+            <label htmlFor="sms-tpl-input">
+              Message copy (supports {'{{firstName}}'}, {'{{company}}'})
+            </label>
             <textarea
               id="sms-tpl-input"
               rows={5}
@@ -54,17 +55,16 @@ export function TemplatesView({
           </div>
 
           <div className="ws-field">
-            <label>Live preview (Claire · Atelier Nine)</label>
+            <label>Live SMS preview (Claire · Atelier Nine)</label>
             <div className="ws-preview-box">
               {interpolateTemplate(templates.smsTemplate, SAMPLE_VARS)}
             </div>
           </div>
         </section>
 
-        {/* Email Template Card */}
         <section className="ws-card" aria-label="Email sending template">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h2 style={{ fontSize: 16, fontWeight: 600, margin: 0 }}>Email Outreach Template</h2>
+            <h2 className="ws-card-title">Email Outreach Template</h2>
             <span className="ws-badge">Tone: {templates.tone}</span>
           </div>
 
@@ -82,7 +82,7 @@ export function TemplatesView({
             <label htmlFor="email-body-input">Email body</label>
             <textarea
               id="email-body-input"
-              rows={8}
+              rows={7}
               className="ws-textarea"
               value={templates.emailBody}
               onChange={(e) => onUpdateTemplates({ emailBody: e.target.value })}
@@ -90,9 +90,9 @@ export function TemplatesView({
           </div>
 
           <div className="ws-field">
-            <label>Live preview</label>
+            <label>Live email preview</label>
             <div className="ws-preview-box">
-              <strong style={{ display: 'block', marginBottom: 6, color: '#111111' }}>
+              <strong style={{ display: 'block', marginBottom: 6 }}>
                 {interpolateTemplate(templates.emailSubject, SAMPLE_VARS)}
               </strong>
               {interpolateTemplate(templates.emailBody, SAMPLE_VARS)}
@@ -101,18 +101,15 @@ export function TemplatesView({
         </section>
       </div>
 
-      {/* Daily Volume Settings */}
       <section className="ws-card" style={{ maxWidth: 680 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
-            <h2 style={{ fontSize: 15.5, fontWeight: 600, margin: 0 }}>Daily Volume Cap</h2>
-            <p style={{ fontSize: 13, color: '#6b6b68', margin: '3px 0 0' }}>
+            <h2 className="ws-card-title">Daily Volume Cap</h2>
+            <p className="ws-card-sub" style={{ margin: '3px 0 0' }}>
               Maximum combined SMS and email touches sent per business day.
             </p>
           </div>
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 18, fontWeight: 500 }}>
-            {templates.dailyLimit.toLocaleString()} / day
-          </span>
+          <span className="ws-mono-big">{templates.dailyLimit.toLocaleString()} / day</span>
         </div>
 
         <input
@@ -123,7 +120,7 @@ export function TemplatesView({
           value={templates.dailyLimit}
           onChange={(e) => onUpdateTemplates({ dailyLimit: Number(e.target.value) })}
           aria-label="Daily outreach limit"
-          style={{ accentColor: '#111111', width: '100%' }}
+          className="ws-range"
         />
       </section>
     </div>
