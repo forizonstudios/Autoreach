@@ -134,7 +134,7 @@ body::-webkit-scrollbar {
 /* headline block sits on the right, in the open sky under the kite line */
 .uichemy-composer-uich-cb-page .uichemy-particle-footer-1 .say {
   align-self: flex-end;
-  width: min(50%, 660px);
+  width: min(45.5%, 600px);
 }
 
 .uichemy-composer-uich-cb-page .uichemy-particle-footer-1 .say h2 {
