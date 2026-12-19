@@ -1,18 +1,90 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-US">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AutoReach — Autonomous SMS &amp; Email Outreach</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Updraft | Particle Footer</title>
+    <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/updraft-pf-geist-mono.woff2" crossorigin />
+    <link rel="preload" as="image" type="image/webp" href="/assets/images/updraft-pf-kite-hill.webp" />
+    <link rel="stylesheet" href="/assets/updraft-particle-footer.css" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <div class="uipb-page">
+      <div class="uipb-sec uichemy-composer-uich-cb-page">
+        <main class="uichemy-particle-footer-page">
+          <section class="uichemy-particle-footer-1" data-updraft-pf aria-label="Site footer">
+            <img
+              class="fallback"
+              src="/assets/images/updraft-pf-kite-hill.webp"
+              alt=""
+              width="1400"
+              height="700"
+              decoding="async"
+            />
+            <canvas aria-hidden="true"></canvas>
+
+            <footer class="foot">
+              <div class="say">
+                <h2>Every plan needs one <span class="hi">steady</span> line</h2>
+                <p>Updraft keeps small teams pointed the same way, from the first brief to launch day.</p>
+                <div class="cta">
+                  <a class="btn" href="#">Start free</a>
+                  <a class="ul" href="#">Take the tour</a>
+                </div>
+              </div>
+
+              <div class="cols">
+                <div class="hello">
+                  <span class="label"><i>00</i>Say hello</span>
+                  <a class="mail ul" href="#">hello@updraft.co</a>
+                  <address>Rua das Flores 28, Lisbon<br />Mon to Fri, 9 to 6 WET</address>
+                </div>
+                <nav aria-label="Product">
+                  <span class="label"><i>01</i>Product</span>
+                  <ul>
+                    <li><a class="ul" href="#">Roadmaps</a></li>
+                    <li><a class="ul" href="#">Briefs</a></li>
+                    <li><a class="ul" href="#">Boards</a></li>
+                    <li><a class="ul" href="#">Timelines</a></li>
+                  </ul>
+                </nav>
+                <nav aria-label="Resources">
+                  <span class="label"><i>02</i>Resources</span>
+                  <ul>
+                    <li><a class="ul" href="#">Field guide</a></li>
+                    <li><a class="ul" href="#">Templates</a></li>
+                    <li><a class="ul" href="#">Changelog</a></li>
+                    <li><a class="ul" href="#">Status</a></li>
+                  </ul>
+                </nav>
+                <nav aria-label="Company">
+                  <span class="label"><i>03</i>Company</span>
+                  <ul>
+                    <li><a class="ul" href="#">About</a></li>
+                    <li><a class="ul" href="#">Careers</a></li>
+                    <li><a class="ul" href="#">Press</a></li>
+                    <li><a class="ul" href="#">Contact</a></li>
+                  </ul>
+                </nav>
+              </div>
+
+              <div class="legal">
+                <span>© 2026 Updraft Labs</span>
+                <nav aria-label="Legal">
+                  <a href="#">Privacy</a>
+                  <a href="#">Terms</a>
+                  <a href="#">Cookies</a>
+                </nav>
+                <a class="top" href="#">Back to top ↑</a>
+              </div>
+            </footer>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script src="/assets/js/gsap.min.js"></script>
+    <script src="/assets/js/ScrollTrigger.min.js"></script>
+    <script src="/assets/updraft-particle-footer.js"></script>
   </body>
 </html>
