@@ -381,7 +381,7 @@ void main(){
       const VS = `#version 300 es
 precision highp float;
 uniform sampler2D uData, uState; uniform float uSide, uTime, uIntro, uDpr, uTextTop, uSim, uRad, uForce; uniform vec2 uPtr;
-out float vA; out float vS;
+out float vA; out float vS; out vec3 vCol;
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3. - 2. * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y); }
@@ -390,9 +390,10 @@ void main(){
   int side = int(uSide); ivec2 tc = ivec2(gl_VertexID % side, gl_VertexID / side);
   vec4 d = texelFetch(uData, tc, 0);
   float type = floor(d.z), lum = fract(d.z), sd = d.w, t = uTime;
-  if (type > 2.5) { gl_Position = vec4(2., 2., 0., 1.); gl_PointSize = 0.; vA = 0.; return; }
+  if (type > 2.5) { gl_Position = vec4(2., 2., 0., 1.); gl_PointSize = 0.; vA = 0.; vCol = vec3(0.); return; }
   vec2 p = restPos(d);
   float a, size;
+  vec3 col;
   float sc = clamp(uImgW / 1500., .55, 1.4);
   if (type < .5) {
     p += (vec2(noise(vec2(sd * 91., t * .9)), noise(vec2(sd * 57. + 4., t * .9))) - .5) * 1.6 * sc;
@@ -403,16 +404,29 @@ void main(){
     p.y += tail * sin(d.x * 70. - t * 3.2) * 5. * sc * kw;
     a = (.28 + .72 * lum) * (.72 + .28 * sin(t * (1.6 + 3. * sd) + sd * 60.));
     size = 1.05 + .55 * lum;
+    float isKite = smoothstep(uAnchorU - .04, uAnchorU + .03, d.x);
+    float isString = smoothstep(uHandU, uHandU + .05, d.x) * (1. - isKite);
+    vec3 figCol = mix(vec3(0.92, 0.84, 0.72), vec3(1.0, 0.96, 0.88), lum);
+    vec3 strCol = mix(vec3(0.95, 0.76, 0.52), vec3(1.0, 0.90, 0.72), sd);
+    vec3 kiteCol = mix(vec3(1.0, 0.38, 0.22), vec3(1.0, 0.76, 0.32), smoothstep(0., 1., tail + sd * .35));
+    col = mix(figCol, strCol, isString);
+    col = mix(col, kiteCol, isKite);
   } else if (type < 1.5) {
     float ph = fract(t * (.035 + .05 * sd) + sd * 13.7);
     p.x += (ph - .5) * uImgW * (.018 + .02 * fract(sd * 7.3));
     p.y += (noise(vec2(p.x * .02, t * .4 + sd)) - .5) * 2.2 * sc;
-    a = (.16 + .8 * lum * lum) * sin(3.14159 * ph);
+    a = (.15 + .72 * lum * lum) * sin(3.14159 * ph);
     size = .95 + .9 * lum;
+    vec3 deepSand = vec3(0.56, 0.30, 0.20);
+    vec3 warmGold = vec3(0.96, 0.66, 0.36);
+    vec3 crestLight = vec3(1.0, 0.84, 0.58);
+    col = mix(deepSand, warmGold, smoothstep(.08, .65, lum + (sd - .5) * .25));
+    col = mix(col, crestLight, smoothstep(.72, 1.0, lum) * .7);
   } else {
     p.x = mod(p.x + t * (2. + 4. * sd), uRes.x);
-    a = (.15 + .55 * lum) * (.5 + .5 * sin(t * (.7 + 2. * sd) + sd * 40.));
+    a = (.16 + .58 * lum) * (.5 + .5 * sin(t * (.7 + 2. * sd) + sd * 40.));
     size = 1. + lum * .9;
+    col = mix(vec3(0.74, 0.84, 1.0), vec3(1.0, 0.88, 0.68), step(.45, sd));
   }
   float delay = sd * .38 + (type < .5 ? .22 : 0.) + (type > 1.5 ? .3 : 0.);
   float e = smoothstep(delay, delay + .5, uIntro); e = e * e * (3. - 2. * e);
@@ -422,19 +436,21 @@ void main(){
   if (uSim > .5) off = texelFetch(uState, tc, 0).xy;
   else { vec2 q = p - uPtr; float r = length(q); off = r > .01 ? q / r * exp(-r * r / (uRad * uRad)) * uForce / 36. : vec2(0.); }
   p = mix(from, p, e) + bend + off * e;
+  float pushGlow = min(length(off) * .025, 1.);
+  col = mix(col, vec3(1.0, 0.86, 0.56), pushGlow * .55);
   a *= mix(.35, 1., e) * (1. + min(length(off) * .03, 1.2));
   a *= mix(1., .22, smoothstep(uTextTop - 110., uTextTop + 40., p.y));
-  vS = size * uDpr; vA = a;
+  vS = size * uDpr; vA = a; vCol = col;
   gl_PointSize = max(vS, 1.);
   gl_Position = vec4(p.x / uRes.x * 2. - 1., 1. - p.y / uRes.y * 2., 0., 1.);
 }`;
       const FS = `#version 300 es
 precision highp float;
-in float vA; in float vS; out vec4 o;
+in float vA; in float vS; in vec3 vCol; out vec4 o;
 void main(){
   float r = length(gl_PointCoord - .5);
   float m = vS < 2. ? 1. : smoothstep(.5, .15, r);
-  o = vec4(vec3(vA * m), 1.);
+  o = vec4(vCol * (vA * m), 1.);
 }`;
 
       const L = { W: 1, H: 1, imgW: 1, ox: 0, oy: 0, duneSX: 1, textTop: 1, hand: [0, 0], anchor: [0, 0], anchorN: [0, 0], rot: [1, 0], s: 1, ks: 1 };
